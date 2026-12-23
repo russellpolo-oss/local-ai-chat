@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local AI Chat</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">AI</span><span>Local AI Chat</span></div>
+    <div id="connectionStatus" class="status">Connecting to Ollama…</div>
+  </header>
+
+  <main class="app-shell">
+    <section id="setupView" class="panel setup-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LOCAL INFERENCE</p>
+          <h1>Start a conversation</h1>
+          <p class="muted">Choose a model and the instructions that guide it.</p>
+        </div>
+      </div>
+
+      <div id="ollamaError" class="notice notice-error hidden"></div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Model</span>
+          <select id="modelSelect"></select>
+        </label>
+        <label class="field">
+          <span>System message</span>
+          <select id="promptSelect"></select>
+        </label>
+      </div>
+
+      <div class="prompt-preview">
+        <div class="subheading">
+          <div><strong id="promptPreviewName">System message</strong><span class="muted small">Selected instructions</span></div>
+          <div class="button-row">
+            <button id="editPromptBtn" class="button button-secondary" type="button">Edit</button>
+            <button id="newPromptBtn" class="button button-secondary" type="button">New</button>
+          </div>
+        </div>
+        <p id="promptPreview" class="preview-text"></p>
+      </div>
+
+      <div class="settings-row">
+        <label class="field context-field">
+          <span>Context length</span>
+          <select id="contextSelect">
+            <option value="64K">64K</option>
+            <option value="128K" selected>128K</option>
+            <option value="256K">256K</option>
+            <option value="max">Model maximum</option>
+          </select>
+        </label>
+        <p class="muted small settings-note">Other generation parameters use the model's defaults.</p>
+      </div>
+
+      <div class="action-row">
+        <button id="startChatBtn" class="button button-primary" type="button">Start new conversation</button>
+      </div>
+
+      <div class="saved-section">
+        <div class="section-title-row"><h2>Saved conversations</h2><span id="chatCount" class="muted small"></span></div>
+        <div id="chatList" class="chat-list"></div>
+        <p id="noChats" class="muted empty-state">No saved conversations yet.</p>
+      </div>
+    </section>
+
+    <section id="chatView" class="panel chat-panel hidden">
+      <div class="chat-toolbar">
+        <div class="chat-config">
+          <div><span class="eyebrow">CURRENT MODEL</span><strong id="currentModel"></strong></div>
+          <div class="config-divider"></div>
+          <div><span class="eyebrow">SYSTEM MESSAGE</span><button id="chatPromptEdit" class="text-button"></button></div>
+          <div class="config-divider"></div>
+          <div><span class="eyebrow">CONTEXT</span><strong id="currentContext"></strong></div>
+        </div>
+        <div class="button-row toolbar-actions">
+          <button id="changeModelBtn" class="button button-secondary" type="button">Settings</button>
+          <button id="newChatBtn" class="button button-secondary" type="button">New chat</button>
+          <button id="backBtn" class="button button-ghost" type="button">All chats</button>
+        </div>
+      </div>
+
+      <div id="messageList" class="message-list"></div>
+      <div id="typingIndicator" class="typing hidden"><span></span><span></span><span></span> Ollama is responding</div>
+
+      <div class="composer">
+        <div id="activeWarning" class="notice notice-warning hidden">⚠ Warning: Another Ollama session is active</div>
+        <textarea id="messageInput" rows="3" placeholder="Type a message…  (Enter to send, Shift+Enter for a new line)"></textarea>
+        <div class="composer-footer">
+          <span class="muted small">Your conversations are saved locally on this server.</span>
+          <div class="button-row">
+            <button id="stopBtn" class="button button-secondary hidden" type="button">Stop</button>
+            <button id="sendBtn" class="button button-primary" type="button">Submit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="promptDialog" class="modal">
+    <form id="promptForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">PROMPT LIBRARY</p><h2 id="promptDialogTitle">Edit system message</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <input type="hidden" id="promptId">
+      <label class="field"><span>Name</span><input id="promptName" maxlength="120" required></label>
+      <label class="field"><span>System message content</span><textarea id="promptContent" rows="12" required></textarea></label>
+      <div class="modal-actions">
+        <button id="deletePromptBtn" class="button button-danger" type="button">Delete</button>
+        <span class="spacer"></span>
+        <button class="button button-secondary" value="cancel">Cancel</button>
+        <button id="savePromptBtn" class="button button-primary" type="button">Save system message</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal compact-modal">
+    <form method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">CONVERSATION SETTINGS</p><h2>Model and context</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <label class="field"><span>Model</span><select id="chatModelSelect"></select></label>
+      <label class="field"><span>Context length</span><select id="chatContextSelect">
+        <option value="64K">64K</option><option value="128K">128K</option><option value="256K">256K</option><option value="max">Model maximum</option>
+      </select></label>
+      <p class="muted small">Changing the model or context affects future requests in this conversation. Other generation parameters remain at model defaults.</p>
+      <div class="modal-actions"><span class="spacer"></span><button class="button button-secondary" value="cancel">Cancel</button><button id="saveSettingsBtn" class="button button-primary" type="button">Apply settings</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

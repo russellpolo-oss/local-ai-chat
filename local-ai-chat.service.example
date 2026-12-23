@@ -1,0 +1,18 @@
+[Unit]
+Description=Local AI Chat web interface for Ollama
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=YOUR_LINUX_USERNAME
+WorkingDirectory=/path/to/local-ai-chat
+EnvironmentFile=-/path/to/local-ai-chat/config.env
+ExecStart=/path/to/local-ai-chat/.venv/bin/python /path/to/local-ai-chat/app.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
