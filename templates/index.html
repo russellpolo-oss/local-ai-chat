@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">AI</span><span>Local AI Chat</span></div>
+    <div class="brand"><span class="brand-mark">AI</span><span><a href="/" title="reset">Local AI Chat</a></span></div>
     <div id="connectionStatus" class="status">Connecting to Ollama…</div>
   </header>
 
@@ -68,6 +68,11 @@
         <div id="chatList" class="chat-list"></div>
         <p id="noChats" class="muted empty-state">No saved conversations yet.</p>
       </div>
+
+      <div class="ollama-sessions">
+        <h2>Ollama sessions</h2>
+        <pre id="setupOllamaSessions" class="ollama-session-output">no active ollama sessions</pre>
+      </div>
     </section>
 
     <section id="chatView" class="panel chat-panel hidden">
@@ -99,6 +104,11 @@
             <button id="sendBtn" class="button button-primary" type="button">Submit</button>
           </div>
         </div>
+      </div>
+
+      <div class="ollama-sessions chat-ollama-sessions">
+        <h2>Ollama sessions</h2>
+        <pre id="chatOllamaSessions" class="ollama-session-output">no active ollama sessions</pre>
       </div>
     </section>
   </main>

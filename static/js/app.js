@@ -86,6 +86,11 @@ async function refreshActivity() {
     await api("/api/heartbeat", { method: "POST", body: "{}" });
     const data = await api("/api/activity");
     $("activeWarning").classList.toggle("hidden", !data.active_elsewhere);
+    const psOutput = data.ollama_ps_running
+      ? (data.ollama_ps || "no active ollama sessions")
+      : "no active ollama sessions";
+    $("setupOllamaSessions").textContent = psOutput;
+    $("chatOllamaSessions").textContent = psOutput;
   } catch (_) {}
 }
 async function updateContextChoices(model, select, preferred) {

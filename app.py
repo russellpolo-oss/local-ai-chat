@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import subprocess
 import threading
 import time
 import uuid
@@ -205,7 +206,29 @@ def heartbeat():
 
 @app.get("/api/activity")
 def activity():
-    return jsonify({"active_elsewhere": other_active_count(request._lac_sid) > 0})
+    ollama_ps = ""
+    ollama_ps_running = False
+    try:
+        result = subprocess.run(
+            ["ollama", "ps"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False
+        )
+        ollama_ps = result.stdout.strip()
+        lines = [line for line in ollama_ps.splitlines() if line.strip()] if ollama_ps else []
+        ollama_ps_running = len(lines) > 1
+        if result.stderr.strip() and not ollama_ps_running:
+            ollama_ps = result.stderr.strip()
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError) as exc:
+        ollama_ps = str(exc)
+
+    return jsonify({
+        "active_elsewhere": other_active_count(request._lac_sid) > 0,
+        "ollama_ps": ollama_ps,
+        "ollama_ps_running": ollama_ps_running
+    })
 
 
 @app.get("/api/model-context")
